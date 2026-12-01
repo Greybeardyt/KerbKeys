@@ -1,0 +1,207 @@
+<Window x:Class="KerbKeys.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="KerbKeys"
+        Width="1040" Height="700" MinWidth="860" MinHeight="560"
+        Background="{StaticResource BrushBgDark}"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        TextOptions.TextFormattingMode="Display"
+        RenderOptions.BitmapScalingMode="NearestNeighbor"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="42" ResizeBorderThickness="4" GlassFrameThickness="0" CornerRadius="0"/>
+  </WindowChrome.WindowChrome>
+  <Border BorderBrush="{StaticResource BrushBorderLight}" BorderThickness="2" Background="{StaticResource BrushBgDark}">
+    <Border BorderBrush="{StaticResource BrushBorderDark}" BorderThickness="1" Margin="1">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="42"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="200"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title bar -->
+        <Border Grid.Row="0" Background="{StaticResource BrushAppBar}">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+              <Border Width="10" Height="10" Margin="0,0,10,0" Background="{Binding StatusBrush}" BorderBrush="{StaticResource BrushBorderLight}" BorderThickness="1"/>
+              <TextBlock Style="{StaticResource PixelHeader}" Text="KERBKEYS" VerticalAlignment="Center"/>
+              <TextBlock Style="{StaticResource DimText}" Margin="16,2,0,0" VerticalAlignment="Center" Text="TRAY HOTKEY MANAGER"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+              <TextBlock Style="{StaticResource PixelHeader}" FontSize="12" Foreground="{Binding StatusBrush}" Text="{Binding StatusLabel}" VerticalAlignment="Center"/>
+              <TextBlock Style="{StaticResource DimText}" Margin="10,2,0,0" Text="{Binding StatusDetail}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+              <Button Content="—" Click="Minimize_Click" Style="{StaticResource KerbButton}" Margin="0" Padding="10,4" WindowChrome.IsHitTestVisibleInChrome="True"/>
+              <Button Content="X" Click="Close_Click" Style="{StaticResource DangerButton}" Margin="6,0,8,0" Padding="10,4" WindowChrome.IsHitTestVisibleInChrome="True"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+
+          <!-- Binding list -->
+          <Border Style="{StaticResource KerbBorder}">
+            <Border Style="{StaticResource InnerShade}" Padding="10">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Style="{StaticResource PanelHeader}" Text="// BINDINGS"/>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Bindings}" SelectedItem="{Binding Selected}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="10"/>
+                          <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Rectangle Width="8" Height="8" VerticalAlignment="Top" Margin="0,4,6,0">
+                          <Rectangle.Style>
+                            <Style TargetType="Rectangle">
+                              <Setter Property="Fill" Value="{StaticResource BrushOk}"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                  <Setter Property="Fill" Value="{StaticResource BrushIcon}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding HasIssue}" Value="True">
+                                  <Setter Property="Fill" Value="{StaticResource BrushAlert}"/>
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Rectangle.Style>
+                        </Rectangle>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Name}" Foreground="{StaticResource BrushText}" FontFamily="{StaticResource FontMono}" FontSize="13"/>
+                          <TextBlock Text="{Binding Hotkey}" Foreground="{StaticResource BrushTextDim}" FontSize="11" FontFamily="{StaticResource FontMono}"/>
+                          <TextBlock Text="{Binding Issue}" Foreground="{StaticResource BrushAlert}" FontSize="10" FontFamily="{StaticResource FontMono}" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                              <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                  <DataTrigger Binding="{Binding HasIssue}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                  </DataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </TextBlock.Style>
+                          </TextBlock>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+                  <Button Content="NEW" Command="{Binding NewCommand}" Style="{StaticResource KerbButton}"/>
+                  <Button Content="DELETE" Command="{Binding DeleteCommand}" Style="{StaticResource DangerButton}"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Border>
+
+          <!-- Editor -->
+          <Border Grid.Column="2" Style="{StaticResource KerbBorder}">
+            <Border Style="{StaticResource InnerShade}" Padding="12">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Style="{StaticResource PanelHeader}" Text="// BINDING EDITOR"/>
+                <Grid Grid.Row="1" Margin="0,0,0,10">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                  </Grid.RowDefinitions>
+                  <TextBlock Style="{StaticResource DimText}" Text="NAME"/>
+                  <TextBox Grid.Row="1" Style="{StaticResource KerbTextBox}" Text="{Binding Selected.Name, UpdateSourceTrigger=PropertyChanged}"/>
+                  <TextBlock Grid.Column="2" Style="{StaticResource DimText}" Text="ID"/>
+                  <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource KerbTextBox}" Text="{Binding Selected.Id, UpdateSourceTrigger=PropertyChanged}"/>
+                  <TextBlock Grid.Row="2" Margin="0,8,0,0" Style="{StaticResource DimText}" Text="HOTKEY (CLICK, THEN PRESS COMBO)"/>
+                  <TextBox x:Name="HotkeyBox" Grid.Row="3" Style="{StaticResource KerbTextBox}"
+                           Text="{Binding Selected.Hotkey, UpdateSourceTrigger=PropertyChanged}"
+                           PreviewKeyDown="HotkeyBox_OnPreviewKeyDown"
+                           GotFocus="HotkeyBox_OnGotFocus"
+                           LostFocus="HotkeyBox_OnLostFocus"/>
+                  <CheckBox Grid.Row="3" Grid.Column="2" Style="{StaticResource KerbCheckBox}" Content="ENABLED" IsChecked="{Binding Selected.Enabled}" VerticalAlignment="Center"/>
+                </Grid>
+                <DockPanel Grid.Row="2">
+                  <TextBlock DockPanel.Dock="Top" Style="{StaticResource DimText}" Text="ACTION JSON" Margin="0,0,0,6"/>
+                  <TextBox Style="{StaticResource KerbTextBox}"
+                           Text="{Binding Selected.ActionJson, UpdateSourceTrigger=PropertyChanged}"
+                           AcceptsReturn="True" AcceptsTab="True" VerticalScrollBarVisibility="Auto"
+                           HorizontalScrollBarVisibility="Auto" FontSize="12"
+                           TextWrapping="NoWrap"/>
+                </DockPanel>
+                <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,12,0,0">
+                  <Button Content="SAVE" Command="{Binding SaveCommand}" Style="{StaticResource OkButton}"/>
+                  <Button Content="RUN NOW" Command="{Binding RunCommand}" Style="{StaticResource KerbButton}"/>
+                  <Button Content="{Binding PauseButtonLabel}" Command="{Binding PauseCommand}" Style="{StaticResource KerbButton}"/>
+                  <Button Content="RELOAD" Command="{Binding ReloadCommand}" Style="{StaticResource KerbButton}"/>
+                  <Button Content="CONFIG FOLDER" Command="{Binding OpenConfigCommand}" Style="{StaticResource KerbButton}"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Border>
+        </Grid>
+
+        <!-- Log + settings -->
+        <Border Grid.Row="2" Margin="12,0,12,12" Style="{StaticResource KerbBorder}">
+          <Border Style="{StaticResource InnerShade}" Padding="10">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="280"/>
+              </Grid.ColumnDefinitions>
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                  <Button DockPanel.Dock="Right" Content="CLEAR" Command="{Binding ClearLogCommand}" Style="{StaticResource KerbButton}" Margin="0" Padding="10,4"/>
+                  <TextBlock Style="{StaticResource PanelHeader}" Text="// TELEMETRY" Margin="0"/>
+                </DockPanel>
+                <TextBox Style="{StaticResource KerbTextBox}" Text="{Binding LogText, Mode=OneWay}"
+                         IsReadOnly="True" VerticalScrollBarVisibility="Auto" FontSize="11"
+                         VerticalContentAlignment="Top"/>
+              </DockPanel>
+              <Border Grid.Column="1" Margin="10,0,0,0" BorderBrush="{StaticResource BrushBorderDeep}" BorderThickness="1" Padding="10" Background="{StaticResource BrushAppBar}">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource PanelHeader}" Text="// SAFETY"/>
+                  <TextBlock Style="{StaticResource DimText}" Text="PAUSE HOTKEY"/>
+                  <TextBox Style="{StaticResource KerbTextBox}" Margin="0,4,0,8" Text="{Binding PauseHotkey, UpdateSourceTrigger=PropertyChanged}"/>
+                  <TextBlock Style="{StaticResource DimText}" Text="PANIC HOTKEY"/>
+                  <TextBox Style="{StaticResource KerbTextBox}" Margin="0,4,0,8" Text="{Binding PanicHotkey, UpdateSourceTrigger=PropertyChanged}"/>
+                  <CheckBox Style="{StaticResource KerbCheckBox}" Content="HARD PAUSE (TRAY RESUME ONLY)" IsChecked="{Binding HardPause}" Margin="0,0,0,8"/>
+                  <CheckBox Style="{StaticResource KerbCheckBox}" Content="START WITH WINDOWS" IsChecked="{Binding StartWithWindows}" Margin="0,0,0,8"/>
+                  <TextBlock Style="{StaticResource DimText}" Text="{Binding ConfigPath}" TextWrapping="Wrap" FontSize="10"/>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Border>
+        </Border>
+      </Grid>
+    </Border>
+  </Border>
+</Window>

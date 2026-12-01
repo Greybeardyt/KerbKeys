@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "panicHotkey": "ctrl+alt+pause",
+  "pauseHotkey": "ctrl+alt+p",
+  "hardPause": false,
+  "startWithWindows": false,
+  "maxMacroSteps": 50,
+  "maxMacroRuntimeMs": 30000,
+  "bindings": [
+    {
+      "id": "grok-voice",
+      "name": "Talk to Grok Bot",
+      "hotkey": "ctrl+alt+g",
+      "enabled": true,
+      "action": {
+        "type": "macro",
+        "steps": [
+          {
+            "type": "focusOrLaunch",
+            "processName": "GrokBot",
+            "windowTitle": "Grok Bot",
+            "path": "%LOCALAPPDATA%\\Programs\\GrokBot\\GrokBot.exe"
+          },
+          { "type": "delay", "ms": 400 },
+          {
+            "type": "uiaClick",
+            "window": "Grok Bot",
+            "name": "Microphone",
+            "controlType": "Button",
+            "fallback": { "type": "imageClick", "template": "assets/grok-mic.png" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "notepad",
+      "name": "Notepad",
+      "hotkey": "ctrl+alt+n",
+      "enabled": true,
+      "action": {
+        "type": "toggleApp",
+        "processName": "notepad",
+        "path": "notepad.exe"
+      }
+    },
+    {
+      "id": "term",
+      "name": "Terminal",
+      "hotkey": "win+alt+t",
+      "enabled": true,
+      "action": {
+        "type": "toggleApp",
+        "processName": "WindowsTerminal",
+        "path": "wt.exe"
+      }
+    },
+    {
+      "id": "sig",
+      "name": "Email sig",
+      "hotkey": "ctrl+alt+s",
+      "enabled": true,
+      "action": {
+        "type": "macro",
+        "steps": [
+          { "type": "text", "value": "Thanks,\nJames" },
+          { "type": "delay", "ms": 50 },
+          { "type": "keys", "sequence": "enter" }
+        ]
+      }
+    }
+  ]
+}
